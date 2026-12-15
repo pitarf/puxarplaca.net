@@ -1185,9 +1185,9 @@ export async function getBlockedDataList() {
 }
 
 /**
- * Adiciona um valor (CPF, Telefone, CNPJ, Placa ou Nome) à lista de bloqueios LGPD
+ * Adiciona um valor (CPF, Telefone, CNPJ, Placa, E-mail ou Nome) à lista de bloqueios LGPD
  */
-export async function addBlockedData(type: 'CPF' | 'TELEFONE' | 'CNPJ' | 'PLACA' | 'NOME', value: string, reason?: string) {
+export async function addBlockedData(type: 'CPF' | 'TELEFONE' | 'CNPJ' | 'PLACA' | 'NOME' | 'EMAIL', value: string, reason?: string) {
   await checkAdmin();
 
   if (!value.trim()) {
@@ -1209,6 +1209,11 @@ export async function addBlockedData(type: 'CPF' | 'TELEFONE' | 'CNPJ' | 'PLACA'
     }
   } else if (type === 'PLACA') {
     cleanValue = value.replace(/-/g, '').replace(/[^a-zA-Z0-9]/g, '').toUpperCase();
+  } else if (type === 'EMAIL') {
+    cleanValue = value.trim().toLowerCase();
+    if (!cleanValue.includes('@') || !cleanValue.includes('.')) {
+      return { error: 'Por favor, insira um endereço de e-mail válido para aplicar o bloqueio.' };
+    }
   } else {
     cleanValue = value.replace(/\D/g, '');
   }

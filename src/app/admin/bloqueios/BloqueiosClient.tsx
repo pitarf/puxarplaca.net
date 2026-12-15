@@ -19,7 +19,7 @@ export default function BloqueiosClient({ initialBlockedList }: { initialBlocked
   const [loading, setLoading] = useState(false);
 
   // Form states
-  const [type, setType] = useState<'CPF' | 'TELEFONE' | 'CNPJ' | 'PLACA' | 'NOME'>('CPF');
+  const [type, setType] = useState<'CPF' | 'TELEFONE' | 'CNPJ' | 'PLACA' | 'NOME' | 'EMAIL'>('CPF');
   const [value, setValue] = useState('');
   const [reason, setReason] = useState('');
 
@@ -73,7 +73,7 @@ export default function BloqueiosClient({ initialBlockedList }: { initialBlocked
       <div className="bg-white dark:bg-card border border-slate-200 dark:border-white/5 rounded-2xl sm:rounded-3xl p-5 sm:p-6 md:p-8 shadow-sm">
         <h2 className="text-base sm:text-lg font-bold text-slate-900 dark:text-white mb-2 sm:mb-4 flex items-center gap-2">
           <Ban className="w-5 h-5 text-red-500 shrink-0" />
-          <span>Bloquear Novo CPF, CNPJ, Placa, Telefone ou Nome</span>
+          <span>Bloquear Novo CPF, CNPJ, Placa, Telefone, E-mail ou Nome</span>
         </h2>
         <p className="text-xs text-slate-500 dark:text-slate-400 mb-6 leading-relaxed">
           Os dados inseridos aqui serão bloqueados para consultas em todos os módulos da plataforma imediatamente.
@@ -91,19 +91,20 @@ export default function BloqueiosClient({ initialBlockedList }: { initialBlocked
               <option value="TELEFONE">Telefone</option>
               <option value="CNPJ">CNPJ</option>
               <option value="PLACA">Placa</option>
+              <option value="EMAIL">E-mail</option>
               <option value="NOME">Nome Completo</option>
             </select>
           </div>
 
           <div>
             <label className="block text-[10px] sm:text-xs font-bold text-slate-500 uppercase mb-2 truncate">
-              {type === 'NOME' ? 'Nome Completo (Mín. 2 palavras)' : type === 'PLACA' ? 'Placa do Veículo' : 'Valor (apenas números)'}
+              {type === 'NOME' ? 'Nome Completo (Mín. 2 palavras)' : type === 'PLACA' ? 'Placa do Veículo' : type === 'EMAIL' ? 'Endereço de E-mail' : 'Valor (apenas números)'}
             </label>
             <input
-              type="text"
+              type={type === 'EMAIL' ? 'email' : 'text'}
               value={value}
               onChange={(e) => setValue(e.target.value)}
-              placeholder={type === 'PLACA' ? 'ABC1D23 ou ABC-1234' : type === 'NOME' ? 'Ex: João da Silva Sauro' : 'Apenas números'}
+              placeholder={type === 'PLACA' ? 'ABC1D23 ou ABC-1234' : type === 'NOME' ? 'Ex: João da Silva Sauro' : type === 'EMAIL' ? 'Ex: usuario@dominio.com' : 'Apenas números'}
               required
               className="w-full bg-slate-50 dark:bg-black/20 border border-slate-200 dark:border-white/5 rounded-xl sm:rounded-2xl p-3 text-xs sm:text-sm font-semibold text-slate-800 dark:text-white outline-none focus:border-red-500"
             />

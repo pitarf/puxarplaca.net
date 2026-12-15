@@ -79,6 +79,12 @@ export async function realizarConsulta(
       where: { value: cleanPlaca }
     });
     if (blocked) isBlocked = true;
+  } else if (target === 'email') {
+    const normalizedEmail = cleanQuery.trim().toLowerCase();
+    const blocked = await prisma.blockedData.findFirst({
+      where: { type: 'EMAIL', value: normalizedEmail }
+    });
+    if (blocked) isBlocked = true;
   } else {
     const digits = cleanQuery.replace(/\D/g, '');
     if (digits) {
@@ -501,13 +507,21 @@ export async function realizarConsulta(
       const retNome = pData?.nome
         ? pData.nome.normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim().toUpperCase()
         : null;
+      const rawEmails = apiResult.data.Emails?.lista || apiResult.data.emails?.lista || apiResult.data.emails || [];
+      const retEmails: string[] = Array.isArray(rawEmails)
+        ? rawEmails
+            .map((e: any) => (typeof e === 'string' ? e : e?.enderecoEmail || e?.email || ''))
+            .map((e: string) => e.trim().toLowerCase())
+            .filter((e: string) => e.includes('@'))
+        : [];
 
-      if (retCpf || retNome) {
+      if (retCpf || retNome || retEmails.length > 0) {
         const isBlockedPost = await prisma.blockedData.findFirst({
           where: {
             OR: [
               ...(retCpf ? [{ type: 'CPF', value: retCpf }] : []),
-              ...(retNome ? [{ type: 'NOME', value: retNome }] : [])
+              ...(retNome ? [{ type: 'NOME', value: retNome }] : []),
+              ...(retEmails.length > 0 ? [{ type: 'EMAIL', value: { in: retEmails } }] : [])
             ]
           }
         });
